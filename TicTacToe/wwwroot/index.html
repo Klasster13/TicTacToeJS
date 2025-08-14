@@ -1,0 +1,274 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Tic-Tac-Toe</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .screen {
+            display: none;            
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .options-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .option-card {
+            width: 120px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .option-card:hover {
+            border-color: #4CAF50;
+            transform: translateY(-5px);
+        }
+
+        .option-card.selected {
+            border-color: #4CAF50;
+            background-color: #f0fff0;
+        }
+
+        .option-card input {
+            display: none;
+        }
+
+        .option-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .option-icon {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        button {
+            padding: 12px 30px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+
+            button:hover {
+                background-color: #45a049;
+            }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            gap: 5px;
+            margin: 20px auto;
+        } 
+
+        .cell {
+            width: 100px;
+            height: 100px;
+            border: 2px solid #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 36px;
+            cursor: pointer;
+        }
+
+        /* Анимация нажатия */
+        @keyframes buttonPress {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(0.95);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* Стили для кнопок режима игры */
+        .option-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(76, 175, 80, 0.2);
+            border-radius: 8px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .option-card.selected::after {
+            opacity: 1;
+        }
+
+        .option-card:active {
+            animation: buttonPress 0.3s ease;
+        }
+                    
+
+        /* Стиль для основной кнопки */
+        #startGame:active {
+            transform: scale(0.98);
+        }
+
+        #startGame {
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        #startGame::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.5);
+            opacity: 0;
+            border-radius: 100%;
+            transform: scale(1, 1) translate(-50%, -50%);
+            transform-origin: 50% 50%;
+        }
+
+        #startGame:active::after {
+            animation: ripple 0.6s ease-out;
+        }
+
+        @keyframes ripple {
+            0% {
+                transform: scale(0, 0);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(20, 20);
+                opacity: 0;
+            }
+        }
+
+        .winning-cell {
+            background-color: #4CAF50; /* Зеленый фон */
+            animation: pulse 1s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from {
+                box-shadow: 0 0 5px rgba(76, 175, 80, 0.5);
+            }
+
+            to {
+                box-shadow: 0 0 20px rgba(76, 175, 80, 0.9);
+            }
+        }
+
+
+        .player-selection {
+            max-height: 100px;
+            opacity: 1;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .player-selection.hidden {
+            display: none;
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Титульный экран -->
+    <div id="titleScreen" class="screen active">
+        <h1>Крестики-нолики</h1>
+        <p>Выберите режим игры:</p>
+
+        <div class="options-container">
+            <label class="option-card" id="optionEasy">
+                <input type="radio" name="gameMode" value="0">
+                <div class="option-icon">😊</div>
+                <div class="option-title">Простой</div>
+                <!--<div>Новичок</div>-->
+            </label>
+
+            <label class="option-card" id="optionMedium">
+                <input type="radio" name="gameMode" value="1" checked>
+                <div class="option-icon">😐</div>
+                <div class="option-title">Средний</div>
+                <!--<div>Любитель</div>-->
+            </label>
+
+            <label class="option-card" id="optionHard">
+                <input type="radio" name="gameMode" value="2">
+                <div class="option-icon">😠</div>
+                <div class="option-title">Сложный</div>
+                <!--<div>Эксперт</div>-->
+            </label>
+
+            <label class="option-card" id="option2Players">
+                <input type="radio" name="gameMode" value="3">
+                <div class="option-icon">👥</div>
+                <div class="option-title">2 игрока</div>
+                <!--<div>Дружеский матч</div>-->
+            </label>
+        </div>
+
+        <div class="player-selection">
+            <p>Играю за:</p>
+            <div style="margin: 15px;">
+                <label style="margin: 0 10px;">
+                    <input type="radio" name="playerRole" value="0" checked>
+                    Крестики
+                </label>
+                <label style="margin: 0 10px;">
+                    <input type="radio" name="playerRole" value="1">
+                    Нолики
+                </label>
+            </div>
+        </div>
+
+        <button id="startGame">Начать игру</button>
+    </div>
+
+    <!-- Игровой экран -->
+    <div id="gameScreen" class="screen">
+        <h2 id="gameStatus">Ход: X</h2>
+        <div class="board" id="board"></div>
+        <button id="backToMenu">В меню</button>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
